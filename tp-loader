@@ -1,0 +1,79 @@
+---------------------------------------------------------------------------------------------------------------
+------------------------------------- TP Tab -------------------------------------
+---------------------------------------------------------------------------------------------------------------
+
+local TpTab = Window:CreateTab("👓 TP", nil) 
+
+TpTab:CreateLabel(" Teleport ", nil, Color3.fromRGB(30,30,30), false)
+
+---------------------------------------------------------------------------------------------------------------
+
+local ClickTPEnabled = false   ------------------------------------- TP1
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+local ClickTPToggle = TpTab:CreateToggle({
+    Name = "Click TP (CTRL+LMB)",
+    CurrentValue = false,
+    Flag = "clicktptoggle",
+    Callback = function(Value)
+        ClickTPEnabled = Value
+    end,
+})
+
+Mouse.Button1Down:Connect(function()
+    if ClickTPEnabled and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+        local character = LocalPlayer.Character
+        if character and character:FindFirstChild("HumanoidRootPart") then
+            local targetPos = Mouse.Hit.Position
+            character.HumanoidRootPart.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0)) -- egy kicsit a föld felett
+        end
+    end
+end)
+
+TpTab:CreateLabel(" ", nil, Color3.fromRGB(30,30,30), false)
+
+---------------------------------------------------------------------------------------------------------------
+
+local TPInput = TpTab:CreateInput({   ------------------------------------- TP2
+    Name = "TP to Player",
+    CurrentValue = "",
+    PlaceholderText = "Enter player username",
+    RemoveTextAfterFocusLost = false,
+    Flag = "tpinput",
+    Callback = function(Value)
+        
+    end,
+})
+
+local TPButton = TpTab:CreateButton({
+    Name = "Teleport",
+    Callback = function()
+        local playerName = TPInput.CurrentValue
+        if playerName == "" then return end
+
+        local targetPlayer = game.Players:FindFirstChild(playerName)
+        if not targetPlayer or not targetPlayer.Character then
+            warn("Player not found or character not loaded")
+            return
+        end
+
+        local localPlayer = game.Players.LocalPlayer
+        local character = localPlayer.Character
+        if not character then return end
+
+        local hrp = character:FindFirstChild("HumanoidRootPart")
+        local targetHRP = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp and targetHRP then
+            hrp.CFrame = targetHRP.CFrame + Vector3.new(0,5,0) 
+        end
+    end,
+})
+
+TpTab:CreateLabel(" ", nil, Color3.fromRGB(30,30,30), false)
+
+---------------------------------------------------------------------------------------------------------------
+
+TpTab:CreateLabel(" Comming Soon... ", nil, Color3.fromRGB(30,30,30), false)
