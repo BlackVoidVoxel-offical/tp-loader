@@ -37,37 +37,56 @@ TpTab:CreateLabel(" ", nil, Color3.fromRGB(30,30,30), false)
 
 ---------------------------------------------------------------------------------------------------------------
 
-local TPInput = TpTab:CreateInput({   ------------------------------------- TP2
+local TPInput = TpTab:CreateInput({
     Name = "TP to Player",
     CurrentValue = "",
-    PlaceholderText = "Enter player username",
+    PlaceholderText = "Enter player name",
     RemoveTextAfterFocusLost = false,
     Flag = "tpinput",
     Callback = function(Value)
-        
     end,
 })
 
 local TPButton = TpTab:CreateButton({
     Name = "Teleport",
     Callback = function()
-        local playerName = TPInput.CurrentValue
-        if playerName == "" then return end
+        local input = TPInput.CurrentValue
+        if input == "" then return end
 
-        local targetPlayer = game.Players:FindFirstChild(playerName)
+        local localPlayer = game.Players.LocalPlayer
+        local targetPlayer = nil
+
+        -- keresés displayName vagy username alapján, részleges egyezéssel
+        for _, player in pairs(game.Players:GetPlayers()) do
+            if string.find(string.lower(player.DisplayName), string.lower(input), 1, true)
+            or string.find(string.lower(player.Name), string.lower(input), 1, true) then
+                targetPlayer = player
+                break
+            end
+        end
+
         if not targetPlayer or not targetPlayer.Character then
-            warn("Player not found or character not loaded")
+            Rayfield:Notify({
+                Title = "❌ Teleport Failed",
+                Content = "Player not found or character not loaded",
+                Duration = 4
+            })
             return
         end
 
-        local localPlayer = game.Players.LocalPlayer
         local character = localPlayer.Character
         if not character then return end
 
         local hrp = character:FindFirstChild("HumanoidRootPart")
         local targetHRP = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+
         if hrp and targetHRP then
-            hrp.CFrame = targetHRP.CFrame + Vector3.new(0,5,0) 
+            hrp.CFrame = targetHRP.CFrame + Vector3.new(0, 5, 0)
+            Rayfield:Notify({
+                Title = "✅ Teleport Successful",
+                Content = "Teleported to " .. targetPlayer.DisplayName,
+                Duration = 4
+            })
         end
     end,
 })
